@@ -1,0 +1,39 @@
+// e-scato — catalogue : filtre et tri des colonnes.
+(function () {
+  const table = document.getElementById("catalogue");
+  const corps = table.tBodies[0];
+  const lignes = Array.from(corps.rows);
+  const filtre = document.getElementById("filtre");
+  const compte = document.getElementById("compte");
+  const sansAccent = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  lignes.forEach(l => { l.dataset.cherche = sansAccent(l.textContent); });
+
+  filtre.addEventListener("input", () => {
+    const mots = sansAccent(filtre.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const l of lignes) {
+      const ok = mots.every(m => l.dataset.cherche.includes(m));
+      l.hidden = !ok;
+      if (ok) n++;
+    }
+    compte.textContent = `${n} texte${n > 1 ? "s" : ""}`;
+  });
+
+  table.querySelectorAll("th").forEach((th, col) => {
+    th.addEventListener("click", () => {
+      const asc = th.getAttribute("aria-sort") !== "ascending";
+      table.querySelectorAll("th").forEach(t => t.removeAttribute("aria-sort"));
+      th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+      const num = th.dataset.tri === "num";
+      const val = l => {
+        const t = l.cells[col].textContent.trim();
+        return num ? (parseFloat(t) || 0) : sansAccent(t);
+      };
+      lignes.sort((a, b) => {
+        const x = val(a), y = val(b);
+        return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1);
+      });
+      lignes.forEach(l => corps.appendChild(l));
+    });
+  });
+})();

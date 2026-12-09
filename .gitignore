@@ -1,0 +1,6 @@
+# Site produit par construire.py (publié par GitHub Actions)
+_site/
+__pycache__/
+*.pyc
+.DS_Store
+*.part
