@@ -304,6 +304,17 @@ def page_methode() -> str:
 </section>"""
 
 
+def page_a_venir(nom: str) -> str:
+    conf = CORPUS[nom]
+    return f"""
+<section class="colonne">
+  <nav class="fil"><a href="../index.html">Accueil</a> › {esc(conf['titre'])}</nav>
+  <h1>{esc(conf['titre'])}</h1>
+  <p class="chapeau">{esc(conf['presentation'])}</p>
+  <p>Les premières éditions seront publiées ici prochainement.</p>
+</section>"""
+
+
 def page_catalogue(nom: str, livres: list[dict]) -> str:
     conf = CORPUS[nom]
     lignes = []
@@ -389,6 +400,9 @@ def construire(sources: dict[str, Path], sortie: Path) -> None:
         fichiers = trouver_tei(dossier)
         if not fichiers:
             print(f"{nom} : aucune TEI dans {dossier}", file=sys.stderr)
+            (sortie / nom).mkdir(parents=True)  # le lien du bandeau ne doit pas mener à une erreur 404
+            (sortie / nom / "index.html").write_text(
+                gabarit(f"{CORPUS[nom]['titre']} — e-scato", "../", page_a_venir(nom)), encoding="utf-8")
             continue
         (sortie / nom / "tei").mkdir(parents=True)
         livres = []

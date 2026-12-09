@@ -23,19 +23,20 @@ jobs:
   construire:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Récupérer le corpus des libelles
-        uses: actions/checkout@v4
-        continue-on-error: true  # tant que le dépôt du corpus est vide, le site se construit sans lui (« À venir »)
-        with:
-          repository: ${{ github.repository_owner }}/corpus-libelles
-          path: corpus/libelles
-      - uses: actions/setup-python@v5
+        # Tant que le dépôt du corpus n'existe pas ou est vide, le site se construit sans lui (« À venir »).
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          git clone --depth 1 "https://github.com/${{ github.repository_owner }}/corpus-libelles.git" corpus/libelles \
+            || echo "Pas encore de dépôt corpus-libelles : le corpus sera affiché « À venir »."
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python construire.py --corpus libelles=corpus/libelles/tei --sortie _site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -47,4 +48,4 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
