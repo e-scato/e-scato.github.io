@@ -141,6 +141,8 @@ table.catalogue { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .badge { font-family: var(--sans); font-size: .72rem; padding: .1rem .45rem; border-radius: 3px; white-space: nowrap; }
 .badge.relu { background: color-mix(in srgb, var(--relu) 15%, transparent); color: var(--relu); }
 .badge.auto { background: var(--papier-2); color: var(--encre-douce); border: 1px solid var(--filet); }
+.badge.oui { background: color-mix(in srgb, var(--relu) 18%, transparent); color: var(--relu); font-weight: 600; }
+.badge.non { background: color-mix(in srgb, var(--rubrique) 14%, transparent); color: var(--rubrique); font-weight: 600; }
 
 /* --- page d'un texte --------------------------------------------------- */
 .titre-texte { font-size: clamp(1.4rem, 2.6vw, 2rem); max-width: 50rem; margin: .2rem 0 .6rem; }
