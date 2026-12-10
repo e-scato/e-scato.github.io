@@ -194,7 +194,18 @@ class Rendu:
         if orig is None or reg is None:
             return f'<span class="seg">{self.enfants(seg, "")}</span>'
         # en mode normalisé, les sauts de page tombés au milieu d'un segment sont placés devant lui
-        avant = "".join(self.page(pb, "pb-norm") for pb in orig.iter(f"{TEI}pb"))
+        # un saut de page en fin de segment (rien n'est imprimé après lui dans le segment, hors titre courant)
+        # se place après le segment ; sinon devant
+        def suite(pb):
+            texte = pb.tail or ""
+            for el in pb.itersiblings():
+                if el.tag != f"{TEI}fw":
+                    texte += "".join(el.itertext())
+                texte += el.tail or ""
+            return texte.strip()
+        pbs = list(orig.iter(f"{TEI}pb"))
+        avant = "".join(self.page(pb, "pb-norm") for pb in pbs if suite(pb))
+        apres = "".join(self.page(pb, "pb-norm") for pb in pbs if not suite(pb))
         debut = self.debut_bloc
         h_orig = self.enfants(orig, "orig")
         self.debut_bloc = debut
@@ -208,7 +219,7 @@ class Rendu:
         diplo = espace("".join(orig.itertext())).strip()
         return (f'{avant}<span class="seg" id="{esc(sid)}">'
                 f'<span class="orig">{h_orig}</span>'
-                f'<span class="reg {statut}" title="{esc(diplo)} ({info})">{h_reg}</span></span>')
+                f'<span class="reg {statut}" title="{esc(diplo)} ({info})">{h_reg}</span></span>{apres}')
 
     def corps(self, root) -> str:
         body = root.find(".//t:body", NS)

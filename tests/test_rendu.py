@@ -121,3 +121,12 @@ def test_date_de_publication():
     m = metadonnees(root, P("eschato-0001.xml"))
     assert (m["publie_le"], m["maj_le"]) == ("2026-12-03", "2026-12-09")
     assert date_fr("2026-12-03") == "3 décembre 2026"
+
+
+def test_saut_de_page_en_fin_de_segment_apres_lui():
+    # 2026-12-10 : « p. 2 » affiché avant « AVEC PRIVILÈGE. » (dernier segment de la page de titre)
+    h = rendu('<ab><seg><orig><lb/>AVEC PRIVILEGE.<pb n="2"/><fw type="runningTitle">EXTRAICT</fw></orig>'
+              '<reg>AVEC PRIVILÈGE.</reg></seg></ab>')
+    assert h.index("PRIVILÈGE") < h.index("pb-norm")
+    h = rendu('<p><seg><orig><lb/>Le Roy<pb n="2"/><lb/>veut.</orig><reg>Le Roi veut.</reg></seg></p>')
+    assert h.index("pb-norm") < h.index("Le Roi veut")
