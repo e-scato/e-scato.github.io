@@ -18,7 +18,7 @@ Le site est statique, sans framework : un script Python (`construire.py`) transf
 
 ## Identifiants
 
-Chaque texte a un identifiant public, qui sert de nom à son fichier TEI et d'adresse à sa page : `ustc-<n°>` (notice de l'Universal Short Title Catalogue) ou, pour un texte absent de l'USTC, `escato-<NNNN>`. Exemple : `libelles/ustc-10933.html`. Le bouton « Publier » du tableau de bord de la chaîne attribue l'identifiant, qui ne change plus ensuite. Le prototype construit avec les TEI de travail utilise encore les identifiants des numérisations (Internet Archive, BSB).
+Chaque texte a un identifiant public, qui sert de nom à son fichier TEI et d'adresse à sa page : `ustc-<n°>` (notice de l'Universal Short Title Catalogue) ou, pour un texte absent de l'USTC, `eschato-<NNNN>`. Exemple : `libelles/ustc-10933.html`. Le bouton « Publier » du tableau de bord de la chaîne attribue l'identifiant, qui ne change plus ensuite. Le prototype construit avec les TEI de travail utilise encore les identifiants des numérisations (Internet Archive, BSB).
 
 ## Construire
 

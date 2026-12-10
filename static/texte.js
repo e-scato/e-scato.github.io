@@ -8,7 +8,7 @@
   const numero = document.getElementById("fac-n");
   const prec = document.getElementById("fac-prec");
   const suiv = document.getElementById("fac-suiv");
-  const memo = (k, v) => { try { if (v === undefined) return localStorage.getItem("escato-" + k); localStorage.setItem("escato-" + k, v); } catch (e) { return null; } };
+  const memo = (k, v) => { try { if (v === undefined) return localStorage.getItem("eschato-" + k); localStorage.setItem("eschato-" + k, v); } catch (e) { return null; } };
 
   // --- forme du texte
   let mode = memo("mode") || "reg";

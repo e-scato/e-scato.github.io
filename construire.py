@@ -82,7 +82,7 @@ def metadonnees(root, chemin: Path) -> dict:
     ref = root.find(f"{bibl}/t:ref", NS)  # la numérisation utilisée (pas celle de secours)
     regs = root.findall(".//t:reg", NS)
     pages = root.findall(".//t:body//t:pb", NS)
-    # identifiant public (ustc-NNNN, escato-NNNN) ; dans les TEI de travail du prototype, celui de la numérisation
+    # identifiant public (ustc-NNNN, eschato-NNNN) ; dans les TEI de travail du prototype, celui de la numérisation
     ident = (txt(".//t:publicationStmt/t:idno[@type='e-schato']") or txt(".//t:publicationStmt/t:idno[@type='local']")
              or chemin.name.split(".")[0])
     return {
