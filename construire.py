@@ -222,7 +222,7 @@ def gabarit(titre: str, racine: str, contenu: str, scripts: tuple[str, ...] = ()
 </head>
 <body class="{classe}">
 <header class="bandeau">
-  <a class="marque" href="{racine}index.html"><span class="e">e-</span>scato</a>
+  <a class="marque" href="{racine}index.html"><span class="e">e-</span>schato</a>
   <nav>
     <a href="{racine}libelles/index.html">Libelles</a>
     <a href="{racine}methode.html">Méthode</a>
@@ -232,7 +232,7 @@ def gabarit(titre: str, racine: str, contenu: str, scripts: tuple[str, ...] = ()
 {contenu}
 </main>
 <footer class="pied">
-  <p><span class="marque-pied"><span class="e">e-</span>scato</span> · Eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle</p>
+  <p><span class="marque-pied"><span class="e">e-</span>schato</span> · Eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle</p>
   <p>Éditions sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="license">CC BY 4.0</a>. Les fac-similés sont diffusés par les bibliothèques qui conservent les exemplaires, à leurs conditions.</p>
   <p class="a-completer">Équipe, institution et manière de citer : à compléter.</p>
 </footer>
@@ -257,7 +257,7 @@ def page_accueil(corpus: dict[str, list[dict]]) -> str:
   <p class="carte-chiffres">À venir</p></div>""")
     return f"""
 <section class="accroche">
-  <h1><span class="e">e-</span>scato</h1>
+  <h1><span class="e">e-</span>schato</h1>
   <p class="sous-titre">Eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle</p>
 </section>
 <section class="colonne">

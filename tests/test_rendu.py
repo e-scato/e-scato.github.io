@@ -49,3 +49,11 @@ def test_paragraphe_style_en_italique():
     # 2026-12-10, ustc-10933 : MainZone-PStyled (« Signé, sur le repli. »)
     assert 'class="styled"' in rendu('<p rend="styled"><lb/>Signé, ſur le repli.</p>')
     assert ".styled { font-style: italic; }" in CSS
+
+
+def test_nom_du_projet():
+    # 2026-12-10 : projet renommé e-schato ; le logo écrit le nom en deux morceaux (« e- » + « schato »)
+    from construire import gabarit
+    h = gabarit("Essai", "", "<p>x</p>")
+    assert "scato" not in h.replace("schato", "")
+    assert h.count('<span class="e">e-</span>schato') == 2
