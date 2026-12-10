@@ -192,6 +192,7 @@ table.catalogue { width: 100%; border-collapse: collapse; font-size: .95rem; }
 /* titres courants, signatures, réclames (diplomatique) */
 .fw { display: block; font-family: var(--sans); font-size: .72rem; color: var(--encre-douce); text-align: right; letter-spacing: .04em; margin: .2em 0; }
 .mode-reg .fw { display: none; }
+.mode-reg .diplo { display: none; }  /* notes manuscrites, cachets, ornements : diplomatique seulement */
 
 /* sauts de page */
 .pb {

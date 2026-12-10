@@ -156,12 +156,13 @@ class Rendu:
             cl = "lettrine" if el.get("rend") == "drop-capital" else "hi"
             return f'<span class="{cl}">{self.enfants(el, mode)}</span>'
         if n == "figure":
-            return '<span class="figure" title="Ornement ou illustration">❦</span>'
+            return '<span class="figure diplo" title="Ornement ou illustration">❦</span>'
         if n == "note":
-            lab = "note manuscrite" if el.get("type") == "handwritten" else "note"
-            return f'<span class="note"><span class="note-lab">[{lab} :</span> {self.enfants(el, mode)}<span class="note-lab">]</span></span>'
+            # note manuscrite (ajout d'un possesseur) : vue diplomatique seulement ; note imprimée : partout
+            lab, cl = ("note manuscrite", "note diplo") if el.get("type") == "handwritten" else ("note", "note")
+            return f'<span class="{cl}"><span class="note-lab">[{lab} :</span> {self.enfants(el, mode)}<span class="note-lab">]</span></span>'
         if n == "stamp":
-            return f'<span class="note"><span class="note-lab">[cachet :</span> {self.enfants(el, mode)}<span class="note-lab">]</span></span>'
+            return f'<span class="note diplo"><span class="note-lab">[cachet :</span> {self.enfants(el, mode)}<span class="note-lab">]</span></span>'
         if n == "div":
             cl = "page-titre" if el.get("type") == "titlePage" else "div"
             return f'<section class="{cl}">{self.enfants(el, mode)}</section>'
