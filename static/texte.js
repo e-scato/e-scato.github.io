@@ -88,9 +88,21 @@
   prec.addEventListener("click", () => { manuel = true; afficher(courante - 1); });
   suiv.addEventListener("click", () => { manuel = true; afficher(courante + 1); });
 
+  // --- arrivée depuis la recherche : …/<id>.html?vue=orig#<xml:id du segment>
+  const vue = new URL(window.location).searchParams.get("vue");
+  if (vue === "reg" || vue === "orig") mode = vue;
   choisirMode(mode);
   signaler();
   montrerFac();
   afficher(0);
+  const cible = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
+  if (cible) {
+    cible.classList.add("trouve");
+    // après le saut du navigateur vers l'ancre (qui place la phrase en haut, sous la barre d'outils)
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const centrer = () => cible.scrollIntoView({ block: "center" });
+    centrer();
+    window.addEventListener("load", () => setTimeout(centrer, 50));
+  }
   suivre();
 })();

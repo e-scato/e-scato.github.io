@@ -6,6 +6,7 @@
 Chaque corpus est un dossier de TEI (*.xml, ou <id>/<id>.tei.xml). Le site produit :
     index.html                 accueil
     methode.html               chaîne de traitement
+    recherche.html             recherche dans tous les textes (index : static/recherche-index.js)
     <corpus>/index.html        catalogue
     <corpus>/<id>.html         édition : texte normalisé ou diplomatique, fac-similé IIIF
     <corpus>/tei/<id>.xml      TEI à télécharger
@@ -208,6 +209,70 @@ class Rendu:
         return self.enfants(body, "") if body is not None else ""
 
 
+# --------------------------------------------------------------------------- recherche
+HORS_PHRASE = {"fw", "stamp", "note", "figure", "milestone"}  # titres courants, tampons… : pas dans la phrase
+
+
+def texte_de(el) -> str:
+    """Texte d'un <orig> ou <reg>, sans ce qui est posé au milieu de la phrase (titre courant, tampon)."""
+    morceaux = [el.text or ""]
+    for c in el:
+        if local(c) not in HORS_PHRASE:
+            morceaux.append(texte_de(c))
+        morceaux.append(" " if local(c) in ("lb", "pb") else "")
+        morceaux.append(c.tail or "")
+    return "".join(morceaux)
+
+
+def phrases(root) -> list[tuple[str, str, str]]:
+    """(xml:id, texte normalisé, texte diplomatique) de chaque segment, pour l'index de recherche.
+    Diplomatique : césures recollées (« fortifie¬ roit » → « fortifieroit »), pour qu'on puisse chercher le mot."""
+    out = []
+    for seg in root.iter(f"{TEI}seg"):
+        orig, reg = seg.find(f"{TEI}orig"), seg.find(f"{TEI}reg")
+        if orig is None or not seg.get(XML_ID):
+            continue
+        o = re.sub(r"[¬-]\s+", "", texte_de(orig))
+        r = texte_de(reg) if reg is not None else o
+        out.append((seg.get(XML_ID), espace(r).strip(), espace(o).strip()))
+    return out
+
+
+def plier(s: str) -> str:
+    """Forme de recherche, identique à plier() de static/recherche.js : minuscules, sans accents,
+    ſ = s, u = v, i = j, æ = ae, œ = oe. « Roy », « ROI » et « roy » se retrouvent."""
+    import unicodedata
+    out = []
+    for c in s.lower():
+        c = {"ſ": "s", "v": "u", "j": "i", "æ": "ae", "œ": "oe", "ẽ": "e", "ã": "a", "õ": "o"}.get(c, c)
+        out.append("".join(x for x in unicodedata.normalize("NFD", c) if not unicodedata.combining(x)))
+    return "".join(out)
+
+
+def ecrire_index(sortie: Path, entrees: list[dict]) -> None:
+    """static/recherche-index.js : un script plutôt qu'un JSON, pour que la recherche marche aussi
+    quand le site est ouvert en local (fetch est refusé sur file://)."""
+    livres = [{k: e[k] for k in ("corpus", "id", "titre", "annee")} for e in entrees]
+    segs = [[i, sid, r, o] for i, e in enumerate(entrees) for sid, r, o in e["phrases"]]
+    donnees = json.dumps({"livres": livres, "segs": segs}, ensure_ascii=False, separators=(",", ":"))
+    (sortie / "static" / "recherche-index.js").write_text(f"window.INDEX_RECHERCHE = {donnees};\n", encoding="utf-8")
+
+
+def page_recherche() -> str:
+    return """
+<section class="recherche">
+  <h1>Rechercher</h1>
+  <form class="champ-recherche" role="search" onsubmit="return false">
+    <input type="search" id="q" placeholder="mot, ou « expression exacte » entre guillemets" autocomplete="off" autofocus>
+  </form>
+  <p class="aide">On cherche à la fois dans le texte normalisé et dans le texte diplomatique, sans tenir compte
+  des majuscules, des accents ni des graphies anciennes : <em>roy</em> trouve aussi <em>Roi</em> et <em>ROY</em>,
+  <em>vniuersel</em> trouve <em>universel</em> (ſ = s, u = v, i = j). Plusieurs mots : les phrases qui les contiennent tous.</p>
+  <p id="bilan" class="bilan" aria-live="polite"></p>
+  <div id="resultats"></div>
+</section>"""
+
+
 # --------------------------------------------------------------------------- gabarits
 def gabarit(titre: str, racine: str, contenu: str, scripts: tuple[str, ...] = (), classe: str = "") -> str:
     js = "".join(f'<script src="{racine}static/{s}" defer></script>' for s in scripts)
@@ -226,6 +291,7 @@ def gabarit(titre: str, racine: str, contenu: str, scripts: tuple[str, ...] = ()
   <nav>
     <a href="{racine}libelles/index.html">Libelles</a>
     <a href="{racine}methode.html">Méthode</a>
+    <a href="{racine}recherche.html">Rechercher</a>
   </nav>
 </header>
 <main>
@@ -399,6 +465,7 @@ def construire(sources: dict[str, Path], sortie: Path) -> None:
     for f in (ICI / "static").iterdir():
         shutil.copy(f, sortie / "static" / f.name)
     corpus: dict[str, list[dict]] = {}
+    index: list[dict] = []
     for nom, dossier in sources.items():
         fichiers = trouver_tei(dossier)
         if not fichiers:
@@ -419,6 +486,8 @@ def construire(sources: dict[str, Path], sortie: Path) -> None:
                 encoding="utf-8")
             shutil.copy(f, sortie / nom / "tei" / f"{m['id']}.xml")
             livres.append(m)
+            index.append({"corpus": nom, "id": m["id"], "titre": m["titre"], "annee": m["annee"],
+                          "phrases": phrases(root)})
         corpus[nom] = livres
         (sortie / nom / "index.html").write_text(
             gabarit(f"{CORPUS[nom]['titre']} — e-schato", "../", page_catalogue(nom, livres), ("catalogue.js",)),
@@ -426,6 +495,10 @@ def construire(sources: dict[str, Path], sortie: Path) -> None:
         print(f"{nom} : {len(livres)} textes")
     (sortie / "index.html").write_text(gabarit("e-schato", "", page_accueil(corpus), (), "page-accueil"), encoding="utf-8")
     (sortie / "methode.html").write_text(gabarit("Méthode — e-schato", "", page_methode()), encoding="utf-8")
+    ecrire_index(sortie, index)
+    (sortie / "recherche.html").write_text(
+        gabarit("Rechercher — e-schato", "", page_recherche(), ("recherche-index.js", "recherche.js"), "page-recherche"),
+        encoding="utf-8")
     (sortie / ".nojekyll").write_text("", encoding="utf-8")
     print(f"site écrit dans {sortie}")
 

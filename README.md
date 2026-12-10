@@ -50,3 +50,12 @@ Pour l'activer, aller dans *Settings → Pages → Source* et choisir « GitHub 
 ## À compléter
 
 Présentation scientifique, équipe, institution, manière de citer, conventions de normalisation, liens vers les dépôts (chaîne, corpus, données d'entraînement).
+
+## Recherche
+
+`recherche.html` cherche dans tous les textes, côté navigateur (pas de serveur). `construire.py` écrit l'index
+`static/recherche-index.js` : toutes les phrases (segments), texte normalisé et diplomatique (césures recollées,
+titres courants et tampons exclus). La recherche ignore majuscules, accents et graphies anciennes (ſ = s, u = v,
+i = j : `plier()`, à garder identique dans `construire.py` et `static/recherche.js`) ; plusieurs mots = tous présents ;
+« expression exacte » entre guillemets. Un résultat ouvre le livre sur la phrase (`<id>.html?vue=orig#<xml:id>`).
+L'index fait environ 70 Ko pour six livres : à découper par corpus quand il grossira.

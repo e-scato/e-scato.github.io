@@ -57,3 +57,46 @@ def test_nom_du_projet():
     h = gabarit("Essai", "", "<p>x</p>")
     assert "scato" not in h.replace("schato", "")
     assert h.count('<span class="e">e-</span>schato') == 2
+
+
+# ---------------------------------------------------------------- recherche (2026-12-10)
+
+def test_phrases_pour_la_recherche():
+    from construire import phrases
+    root = ET.fromstring(
+        f'<TEI xmlns="{TEI}"><text><body><p><seg xml:id="s1"><orig>il ſe fortifie¬<fw type="runningTitle">'
+        f'<lb/>HISTOIRE</fw><pb n="2"/><lb/>roit au Roy</orig><reg>il se fortifierait au Roi</reg></seg></p>'
+        f'</body></text></TEI>')
+    ((sid, reg, orig),) = phrases(root)
+    assert sid == "s1" and reg == "il se fortifierait au Roi"
+    assert orig == "il ſe fortifieroit au Roy"  # titre courant exclu, césure recollée
+
+
+def test_plier_graphies_anciennes():
+    from construire import plier
+    assert plier("ROY") == plier("roy") == "roy"
+    assert plier("Vniuerſel") == plier("universel")
+    assert plier("Déclaration") == "declaration"
+    assert plier("mandẽment") == "mandement"
+
+
+def test_plier_identique_en_javascript():
+    # la recherche se fait dans le navigateur : plier() de recherche.js doit suivre celui de construire.py
+    js = (Path(__file__).resolve().parent.parent / "static" / "recherche.js").read_text(encoding="utf-8")
+    for paire in ('"ſ": "s"', '"v": "u"', '"j": "i"', '"æ": "ae"', '"œ": "oe"'):
+        assert paire in js
+
+
+def test_page_recherche_et_lien_du_bandeau(tmp_path):
+    from construire import construire
+    corpus = tmp_path / "tei"
+    corpus.mkdir()
+    (corpus / "ustc-1.xml").write_text(
+        f'<TEI xmlns="{TEI}"><teiHeader><fileDesc><titleStmt><title>Essai</title></titleStmt></fileDesc></teiHeader>'
+        f'<text><body><p><seg xml:id="s1"><orig>Roy</orig><reg>Roi</reg></seg></p></body></text></TEI>',
+        encoding="utf-8")
+    construire({"libelles": corpus}, tmp_path / "site")
+    assert (tmp_path / "site" / "recherche.html").exists()
+    idx = (tmp_path / "site" / "static" / "recherche-index.js").read_text(encoding="utf-8")
+    assert idx.startswith("window.INDEX_RECHERCHE = ") and '"s1","Roi","Roy"' in idx
+    assert 'href="recherche.html">Rechercher</a>' in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
