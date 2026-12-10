@@ -1,4 +1,4 @@
-"""Construit le site e-scato (HTML statique) à partir des TEI des corpus.
+"""Construit le site e-schato (HTML statique) à partir des TEI des corpus.
 
     python construire.py                                   # corpus par défaut (voir CORPUS)
     python construire.py --corpus libelles=../corpus-libelles/tei --sortie _site
@@ -83,7 +83,7 @@ def metadonnees(root, chemin: Path) -> dict:
     regs = root.findall(".//t:reg", NS)
     pages = root.findall(".//t:body//t:pb", NS)
     # identifiant public (ustc-NNNN, escato-NNNN) ; dans les TEI de travail du prototype, celui de la numérisation
-    ident = (txt(".//t:publicationStmt/t:idno[@type='e-scato']") or txt(".//t:publicationStmt/t:idno[@type='local']")
+    ident = (txt(".//t:publicationStmt/t:idno[@type='e-schato']") or txt(".//t:publicationStmt/t:idno[@type='local']")
              or chemin.name.split(".")[0])
     return {
         "id": ident,
@@ -261,7 +261,7 @@ def page_accueil(corpus: dict[str, list[dict]]) -> str:
   <p class="sous-titre">Eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle</p>
 </section>
 <section class="colonne">
-  <p class="chapeau">e-scato étudie la manière dont la fin des temps et l'Apocalypse traversent les textes
+  <p class="chapeau">e-schato étudie la manière dont la fin des temps et l'Apocalypse traversent les textes
   imprimés en France au XVIe siècle. Le site publie les corpus du projet en édition numérique :
   chaque texte se lit en version normalisée ou diplomatique, à côté de la numérisation de l'exemplaire.</p>
   <p class="a-completer">Présentation scientifique du projet : à compléter.</p>
@@ -405,7 +405,7 @@ def construire(sources: dict[str, Path], sortie: Path) -> None:
             print(f"{nom} : aucune TEI dans {dossier}", file=sys.stderr)
             (sortie / nom).mkdir(parents=True)  # le lien du bandeau ne doit pas mener à une erreur 404
             (sortie / nom / "index.html").write_text(
-                gabarit(f"{CORPUS[nom]['titre']} — e-scato", "../", page_a_venir(nom)), encoding="utf-8")
+                gabarit(f"{CORPUS[nom]['titre']} — e-schato", "../", page_a_venir(nom)), encoding="utf-8")
             continue
         (sortie / nom / "tei").mkdir(parents=True)
         livres = []
@@ -415,17 +415,17 @@ def construire(sources: dict[str, Path], sortie: Path) -> None:
             r = Rendu()
             corps = r.corps(root)
             (sortie / nom / f"{m['id']}.html").write_text(
-                gabarit(f"{m['titre']} — e-scato", "../", page_texte(nom, m, corps, r.pages), ("texte.js",), "page-texte"),
+                gabarit(f"{m['titre']} — e-schato", "../", page_texte(nom, m, corps, r.pages), ("texte.js",), "page-texte"),
                 encoding="utf-8")
             shutil.copy(f, sortie / nom / "tei" / f"{m['id']}.xml")
             livres.append(m)
         corpus[nom] = livres
         (sortie / nom / "index.html").write_text(
-            gabarit(f"{CORPUS[nom]['titre']} — e-scato", "../", page_catalogue(nom, livres), ("catalogue.js",)),
+            gabarit(f"{CORPUS[nom]['titre']} — e-schato", "../", page_catalogue(nom, livres), ("catalogue.js",)),
             encoding="utf-8")
         print(f"{nom} : {len(livres)} textes")
-    (sortie / "index.html").write_text(gabarit("e-scato", "", page_accueil(corpus), (), "page-accueil"), encoding="utf-8")
-    (sortie / "methode.html").write_text(gabarit("Méthode — e-scato", "", page_methode()), encoding="utf-8")
+    (sortie / "index.html").write_text(gabarit("e-schato", "", page_accueil(corpus), (), "page-accueil"), encoding="utf-8")
+    (sortie / "methode.html").write_text(gabarit("Méthode — e-schato", "", page_methode()), encoding="utf-8")
     (sortie / ".nojekyll").write_text("", encoding="utf-8")
     print(f"site écrit dans {sortie}")
 

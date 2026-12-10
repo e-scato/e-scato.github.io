@@ -1,6 +1,6 @@
-# e-scato — site
+# e-schato — site
 
-Site du projet **e-scato** (eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle) : éditions numériques des corpus, produites à partir des fichiers TEI.
+Site du projet **e-schato** (eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle) : éditions numériques des corpus, produites à partir des fichiers TEI.
 
 Le site est statique, sans framework : un script Python (`construire.py`) transforme les TEI en pages HTML, avec une feuille de style et deux petits scripts (`static/`).
 
