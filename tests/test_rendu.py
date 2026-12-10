@@ -106,3 +106,18 @@ def test_tampon_jamais_affiche():
     # 2026-12-10, Mélusine : tampon « Bayer Staatsbibliothek » = StampZone (guide LADaS), invisible dans les deux vues
     h = rendu('<p><lb/>Texte.<stamp><lb/>Bayer Staatsbibliothek</stamp></p>')
     assert "Bayer" not in h and "cachet" not in h
+
+
+def test_date_de_publication():
+    # 2026-12-10 : date de publication dans le catalogue (première publication ; reprise en infobulle)
+    from pathlib import Path as P
+    from construire import date_fr, metadonnees
+    root = ET.fromstring(f'''<TEI xmlns="{TEI}"><teiHeader><revisionDesc>
+<change when="2026-12-01">Génération automatique du TEI</change>
+<change when="2026-12-03">Publication dans le corpus e-schato sous l'identifiant eschato-0001</change>
+<change when="2026-12-03">Republication dans le corpus e-schato sous l'identifiant eschato-0001</change>
+<change when="2026-12-09">Republication dans le corpus e-schato sous l'identifiant eschato-0001</change>
+</revisionDesc></teiHeader><text><body/></text></TEI>''')
+    m = metadonnees(root, P("eschato-0001.xml"))
+    assert (m["publie_le"], m["maj_le"]) == ("2026-12-03", "2026-12-09")
+    assert date_fr("2026-12-03") == "3 décembre 2026"

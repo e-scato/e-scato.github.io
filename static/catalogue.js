@@ -26,7 +26,7 @@
       th.setAttribute("aria-sort", asc ? "ascending" : "descending");
       const num = th.dataset.tri === "num";
       const val = l => {
-        const t = l.cells[col].textContent.trim();
+        const c = l.cells[col], t = (c.dataset.val ?? c.textContent).trim();
         return num ? (parseFloat(t) || 0) : sansAccent(t);
       };
       lignes.sort((a, b) => {

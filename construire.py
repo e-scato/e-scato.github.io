@@ -86,8 +86,14 @@ def metadonnees(root, chemin: Path) -> dict:
     # identifiant public (ustc-NNNN, eschato-NNNN) ; dans les TEI de travail du prototype, celui de la numérisation
     ident = (txt(".//t:publicationStmt/t:idno[@type='e-schato']") or txt(".//t:publicationStmt/t:idno[@type='local']")
              or chemin.name.split(".")[0])
+    # dates de publication dans le corpus (revisionDesc, écrit par publier.py) : première, et dernière reprise
+    changes = [(c.get("when") or "", espace("".join(c.itertext())).strip()) for c in root.iterfind(".//t:revisionDesc/t:change", NS)]
+    publie = next((w for w, t in changes if t.startswith("Publication")), "")
+    repris = [w for w, t in changes if t.startswith("Republication") and w > publie]
     return {
         "id": ident,
+        "publie_le": publie,
+        "maj_le": repris[-1] if repris else "",
         "titre": txt(f"{bibl}/t:title") or txt(".//t:titleStmt/t:title") or ident,
         "annee": (date.get("when") if date is not None else "") or "",
         "ustc": txt(f"{bibl}/t:idno[@type='USTC']"),
@@ -384,6 +390,18 @@ def page_a_venir(nom: str) -> str:
 </section>"""
 
 
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def date_fr(iso: str) -> str:
+    """2026-12-10 -> 10 décembre 2026."""
+    try:
+        a, m, j = iso[:10].split("-")
+        return f"{int(j)} {MOIS[int(m) - 1]} {a}"
+    except (ValueError, IndexError):
+        return iso
+
+
 def page_catalogue(nom: str, livres: list[dict]) -> str:
     conf = CORPUS[nom]
     lignes = []
@@ -395,7 +413,8 @@ def page_catalogue(nom: str, livres: list[dict]) -> str:
         lignes.append(f"""<tr>
   <td class="num">{esc(m['annee'])}</td>
   <td><a href="{esc(m['id'])}.html">{esc(m['titre'])}</a></td>
-  <td class="num">{ustc}</td><td class="num">{m['pages']}</td><td>{etat}</td></tr>""")
+  <td class="num">{ustc}</td><td class="num">{m['pages']}</td><td>{etat}</td>
+  <td class="date" data-val="{esc(m['publie_le'])}"{f' title="mis à jour le {date_fr(m["maj_le"])}"' if m['maj_le'] else ''}>{date_fr(m['publie_le'])}</td></tr>""")
     return f"""
 <section class="large">
   <nav class="fil"><a href="../index.html">Accueil</a> › {esc(conf['titre'])}</nav>
@@ -409,6 +428,7 @@ def page_catalogue(nom: str, livres: list[dict]) -> str:
     <thead><tr>
       <th data-tri="num" class="num">Année</th><th data-tri="txt">Titre</th>
       <th data-tri="num" class="num">USTC</th><th data-tri="num" class="num">Pages</th><th data-tri="txt">Normalisation</th>
+      <th data-tri="txt">Publication</th>
     </tr></thead>
     <tbody>{''.join(lignes)}</tbody>
   </table>
@@ -423,6 +443,8 @@ def page_texte(nom: str, m: dict, corps: str, pages: list[dict]) -> str:
     if m["numerisation"]:
         meta.append(f'<a href="{esc(m["numerisation"])}" target="_blank" rel="noopener">Numérisation{" : " + esc(m["source"]) if m["source"] else ""}</a>')
     meta.append(f'<a href="tei/{esc(m["id"])}.xml" download>TEI</a>')
+    if m["publie_le"]:
+        meta.append(f"publié le {date_fr(m['publie_le'])}" + (f", mis à jour le {date_fr(m['maj_le'])}" if m["maj_le"] else ""))
     relu = ("Normalisation relue" if m["norm_relue"]
             else f"Normalisation automatique ({m['regs_relus']} segment{'s' if m['regs_relus'] > 1 else ''} relu{'s' if m['regs_relus'] > 1 else ''} sur {m['segments']})")
     return f"""
