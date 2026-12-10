@@ -317,7 +317,7 @@ def gabarit(titre: str, racine: str, contenu: str, scripts: tuple[str, ...] = ()
 <footer class="pied">
   <p><span class="marque-pied"><span class="e">e-</span>schato</span> · Eschatologie et présence de l'Apocalypse dans les textes du XVIe siècle</p>
   <p>Éditions sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="license">CC BY 4.0</a>. Les fac-similés sont diffusés par les bibliothèques qui conservent les exemplaires, à leurs conditions.</p>
-  <p class="a-completer">Équipe, institution et manière de citer : à compléter.</p>
+  <p>Équipe : <a href="https://gabays.github.io/">Simon Gabay</a> (Université de Genève) et Lorenzo Comensoli Antonini (Scuola Normale Superiore).</p>
 </footer>
 </body>
 </html>
