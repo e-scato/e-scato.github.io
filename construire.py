@@ -162,8 +162,8 @@ class Rendu:
             # note manuscrite (ajout d'un possesseur) : vue diplomatique seulement ; note imprimée : partout
             lab, cl = ("note manuscrite", "note diplo") if el.get("type") == "handwritten" else ("note", "note")
             return f'<span class="{cl}"><span class="note-lab">[{lab} :</span> {self.enfants(el, mode)}<span class="note-lab">]</span></span>'
-        if n == "stamp":
-            return f'<span class="note diplo"><span class="note-lab">[cachet :</span> {self.enfants(el, mode)}<span class="note-lab">]</span></span>'
+        if n == "stamp":  # tampon de bibliothèque, cachet : ajout extérieur au texte, jamais affiché
+            return ""
         if n == "div":
             cl = "page-titre" if el.get("type") == "titlePage" else "div"
             return f'<section class="{cl}">{self.enfants(el, mode)}</section>'

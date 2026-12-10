@@ -34,10 +34,10 @@ def test_signature_et_titre_courant_en_diplomatique_seulement():
     assert ".mode-reg .fw { display: none; }" in CSS
 
 
-def test_note_manuscrite_cachet_ornement_en_diplomatique_seulement():
+def test_note_manuscrite_ornement_en_diplomatique_seulement():
     # 2026-12-10 : la vue normalisée n'affiche que le texte
-    h = rendu('<note type="handwritten"><lb/>Kn. 399.</note><stamp><lb/>6</stamp><figure/>')
-    assert h.count("diplo") == 3
+    h = rendu('<note type="handwritten"><lb/>Kn. 399.</note><figure/>')
+    assert h.count("diplo") == 2
     assert ".mode-reg .diplo { display: none; }" in CSS
 
 
@@ -100,3 +100,9 @@ def test_page_recherche_et_lien_du_bandeau(tmp_path):
     idx = (tmp_path / "site" / "static" / "recherche-index.js").read_text(encoding="utf-8")
     assert idx.startswith("window.INDEX_RECHERCHE = ") and '"s1","Roi","Roy"' in idx
     assert 'href="recherche.html">Rechercher</a>' in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+
+
+def test_tampon_jamais_affiche():
+    # 2026-12-10, Mélusine : tampon « Bayer Staatsbibliothek » = StampZone (guide LADaS), invisible dans les deux vues
+    h = rendu('<p><lb/>Texte.<stamp><lb/>Bayer Staatsbibliothek</stamp></p>')
+    assert "Bayer" not in h and "cachet" not in h
