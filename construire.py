@@ -172,6 +172,8 @@ class Rendu:
             self.debut_bloc = True
             tag = BLOCS[n]
             cl = CLASSES.get(n)
+            if el.get("rend") == "styled":  # MainZone-PStyled : paragraphe composé autrement (italique)
+                cl = f"{cl} styled" if cl else "styled"
             corps = self.enfants(el, mode)
             self.debut_bloc = True
             return f'<{tag}{f" class={chr(34)}{cl}{chr(34)}" if cl else ""}>{corps}</{tag}>'

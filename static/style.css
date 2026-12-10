@@ -237,3 +237,5 @@ table.catalogue { width: 100%; border-collapse: collapse; font-size: .95rem; }
   .bandeau, .outils, .facsimile, .pied { display: none; }
   .lecture { display: block; }
 }
+
+.styled { font-style: italic; }  /* MainZone-PStyled */
