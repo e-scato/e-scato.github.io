@@ -127,8 +127,10 @@ table.catalogue { width: 100%; border-collapse: collapse; font-size: .95rem; }
   border-bottom: 2px solid var(--encre); padding: .5rem .6rem; cursor: pointer; user-select: none; white-space: nowrap;
 }
 .catalogue th:hover { color: var(--rubrique); }
-.catalogue th[aria-sort="ascending"]::after { content: " ▲"; font-size: .65rem; }
-.catalogue th[aria-sort="descending"]::after { content: " ▼"; font-size: .65rem; }
+.catalogue th::after { content: " ↕"; font-size: .7rem; opacity: .35; }
+.catalogue th:hover::after { opacity: .8; }
+.catalogue th[aria-sort="ascending"]::after { content: " ▲"; font-size: .65rem; opacity: 1; }
+.catalogue th[aria-sort="descending"]::after { content: " ▼"; font-size: .65rem; opacity: 1; }
 .catalogue td { padding: .55rem .6rem; border-bottom: 1px solid var(--filet); vertical-align: top; }
 .catalogue td a { color: var(--encre); text-decoration: none; }
 .catalogue td a:hover { color: var(--rubrique); text-decoration: underline; }

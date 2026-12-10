@@ -20,6 +20,9 @@
   });
 
   table.querySelectorAll("th").forEach((th, col) => {
+    th.title = "Cliquer pour trier (un second clic inverse l'ordre)";
+    th.tabIndex = 0;
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); th.click(); } });
     th.addEventListener("click", () => {
       const asc = th.getAttribute("aria-sort") !== "ascending";
       table.querySelectorAll("th").forEach(t => t.removeAttribute("aria-sort"));
