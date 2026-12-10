@@ -419,8 +419,8 @@ def page_catalogue(nom: str, livres: list[dict]) -> str:
     for m in sorted(livres, key=lambda m: (str(m["annee"]), m["titre"])):
         ustc = (f'<a href="https://www.ustc.ac.uk/editions/{esc(m["ustc"])}" target="_blank" rel="noopener">{esc(m["ustc"])}</a>'
                 if m["ustc"] else '<span class="vide" title="Pas de notice USTC dans la liste">—</span>')
-        etat = ('<span class="badge oui" title="Normalisation relue et validée à la main">oui</span>' if m["norm_relue"]
-                else '<span class="badge non" title="Normalisation automatique, pas encore relue">non</span>')
+        etat = ('<span class="badge oui" title="Normalisation contrôlée à la main">oui</span>' if m["norm_relue"]
+                else '<span class="badge non" title="Normalisation automatique, pas encore contrôlée">non</span>')
         lignes.append(f"""<tr>
   <td class="num">{esc(m['annee'])}</td>
   <td><a href="{esc(m['id'])}.html">{esc(m['titre'])}</a></td>
@@ -438,7 +438,7 @@ def page_catalogue(nom: str, livres: list[dict]) -> str:
   <table class="catalogue" id="catalogue">
     <thead><tr>
       <th data-tri="num" class="num">Année</th><th data-tri="txt">Titre</th>
-      <th data-tri="num" class="num">USTC</th><th data-tri="num" class="num">Pages</th><th data-tri="txt" title="Normalisation relue et validée à la main (et non seulement automatique)">Relu à la main</th>
+      <th data-tri="num" class="num">USTC</th><th data-tri="num" class="num">Pages</th><th data-tri="txt" title="Normalisation contrôlée à la main (et non seulement automatique)">Contrôlé</th>
       <th data-tri="txt">Publication</th>
     </tr></thead>
     <tbody>{''.join(lignes)}</tbody>
