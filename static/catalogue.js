@@ -8,15 +8,17 @@
   const sansAccent = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   lignes.forEach(l => { l.dataset.cherche = sansAccent(l.textContent); });
 
+  const compter = (x, mot) => `${String(x).replace(/\B(?=(\d{3})+$)/g, "\u202f")}\u00a0${mot}${x > 1 ? "s" : ""}`;
+
   filtre.addEventListener("input", () => {
     const mots = sansAccent(filtre.value).split(/\s+/).filter(Boolean);
-    let n = 0;
+    let n = 0, pages = 0;
     for (const l of lignes) {
       const ok = mots.every(m => l.dataset.cherche.includes(m));
       l.hidden = !ok;
-      if (ok) n++;
+      if (ok) { n++; pages += parseInt(l.cells[3].textContent, 10) || 0; }
     }
-    compte.textContent = `${n} texte${n > 1 ? "s" : ""}`;
+    compte.textContent = `${compter(n, "document")} · ${compter(pages, "page")}`;
   });
 
   table.querySelectorAll("th").forEach((th, col) => {

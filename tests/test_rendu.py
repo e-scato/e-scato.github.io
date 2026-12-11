@@ -130,3 +130,9 @@ def test_saut_de_page_en_fin_de_segment_apres_lui():
     assert h.index("PRIVILÈGE") < h.index("pb-norm")
     h = rendu('<p><seg><orig><lb/>Le Roy<pb n="2"/><lb/>veut.</orig><reg>Le Roi veut.</reg></seg></p>')
     assert h.index("pb-norm") < h.index("Le Roi veut")
+
+
+def test_totaux_du_catalogue():
+    from construire import totaux
+    assert totaux([{"pages": 8}, {"pages": 1200}]) == "2\u00a0documents · 1\u202f208\u00a0pages"
+    assert totaux([{"pages": 1}]) == "1\u00a0document · 1\u00a0page"

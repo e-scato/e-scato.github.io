@@ -413,6 +413,13 @@ def date_fr(iso: str) -> str:
         return iso
 
 
+def totaux(livres: list[dict]) -> str:
+    """« 17 documents · 1 204 pages » (même texte que compter() dans static/catalogue.js)."""
+    def n(x: int, mot: str) -> str:
+        return f"{x:,}".replace(",", "\u202f") + f"\u00a0{mot}{'s' if x > 1 else ''}"
+    return f"{n(len(livres), 'document')} · {n(sum(m['pages'] for m in livres), 'page')}"
+
+
 def page_catalogue(nom: str, livres: list[dict]) -> str:
     conf = CORPUS[nom]
     lignes = []
@@ -433,7 +440,7 @@ def page_catalogue(nom: str, livres: list[dict]) -> str:
   <p class="chapeau">{esc(conf['presentation'])}</p>
   <div class="filtre">
     <input type="search" id="filtre" placeholder="Filtrer par titre, année, n° USTC…" autocomplete="off">
-    <span id="compte">{len(livres)} textes</span>
+    <span id="compte" aria-live="polite">{totaux(livres)}</span>
   </div>
   <table class="catalogue" id="catalogue">
     <thead><tr>
