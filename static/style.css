@@ -1,14 +1,17 @@
 /* e-schato — feuille de style commune */
 :root {
-  --papier: #faf7f1;
-  --papier-2: #f2ede3;
+  /* palette Wes Anderson « Margot 2 » (palettable) : #F9ECC5 crème, #BC240F rouge, #D47329 orange,
+     #768B93 gris-bleu ; teintes éclaircies ou assombries pour garder le texte lisible (contraste ≥ 4,5) */
+  --papier: #fcf6e4;
+  --papier-2: #f9ecc5;
   --encre: #2a2420;
   --encre-douce: #6b6058;
-  --filet: #ddd4c6;
-  --rubrique: #8e2a1b;       /* rouge de rubrication */
-  --rubrique-pale: #f3e1dc;
-  --incertain: #f6e3a6;
-  --relu: #2f6b4f;
+  --filet: #e6d9b5;
+  --rubrique: #bc240f;       /* rouge de rubrication */
+  --rubrique-pale: #f8dcd3;
+  --incertain: #f5c99a;      /* orange Margot, éclairci */
+  --relu: #4f666e;           /* gris-bleu Margot, assombri pour le texte */
+  --trouve: #dbe3e6;         /* résultat de recherche : gris-bleu pâle */
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
@@ -19,10 +22,11 @@
     --encre: #ece5da;
     --encre-douce: #a89d90;
     --filet: #3d3631;
-    --rubrique: #e0806c;
-    --rubrique-pale: #3a2620;
-    --incertain: #5a4a1c;
-    --relu: #7fbf9c;
+    --rubrique: #ec7a5f;
+    --rubrique-pale: #3a2219;
+    --incertain: #6b3d17;
+    --relu: #9fb4bb;
+    --trouve: #34434a;
   }
 }
 
@@ -259,5 +263,5 @@ table.catalogue { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .res-livre li > a { color: inherit; text-decoration: none; }
 .res-livre li > a:hover { text-decoration: underline; }
 .res-autre { display: block; font-size: .85rem; color: var(--encre-douce); }
-.recherche mark { background: #f3e2a9; color: inherit; padding: 0 .05em; }
-.seg.trouve { background: #f3e2a9; transition: background 2s; }
+.recherche mark { background: var(--trouve); color: inherit; padding: 0 .05em; }
+.seg.trouve { background: var(--trouve); transition: background 2s; }
